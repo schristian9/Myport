@@ -5,8 +5,7 @@
   const pad = window.PortfolioUI.pad;
   const byId = id => document.getElementById(id);
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const finePointer = window.matchMedia('(pointer: fine)');
-  const EASE = 'cubic-bezier(.16,1,.3,1)';
+  const EASE = 'cubic-bezier(.22, 1, .36, 1)';
   document.documentElement.classList.add('js');
   const safeUrl = value => {
     if (!value || typeof value !== 'string') return '';
@@ -16,11 +15,11 @@
     } catch { return ''; }
   };
 
-  // Navigation is a disclosure, not an application-style menu.
+  // Navigation disclosure.
   const menu = byId('menu-toggle');
   const navigation = byId('navigation');
   const header = byId('site-header');
-  const mobile = window.matchMedia('(max-width: 1000px)');
+  const mobile = window.matchMedia('(max-width: 920px)');
   const setMenu = open => {
     menu.setAttribute('aria-expanded', String(open));
     menu.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
@@ -67,7 +66,7 @@
   window.addEventListener('resize', updateHeader);
   updateHeader();
 
-  // Navigation follows the reader.
+  // Navigation follows reader scroll position.
   const navLinks = [...navigation.querySelectorAll('a[href^="#"]:not(.button)')];
   const setCurrent = (links, test) => links.forEach(link => {
     if (test(link)) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current');
@@ -76,7 +75,7 @@
     setCurrent(navLinks, link => link.getAttribute('href') === `#${section.id}`);
   };
 
-  // Native modal dialog provides focus containment and Escape dismissal.
+  // Native modal dialog for case studies and articles.
   const dialog = byId('detail-dialog');
   let dialogTrigger;
   const openDialog = (kicker, content) => {
@@ -100,14 +99,14 @@
   document.querySelectorAll('.case-open').forEach(button => button.addEventListener('click', () => {
     const item = data.cases[Number(button.dataset.case)];
     const sections = [['Context', item.context], ['Customer challenge', item.challenge], ['Strategy', item.strategy]];
-    openDialog('CASE STUDY', `<h2 id="dialog-title">${e(item.subtitle)}</h2><p>${e(item.title)}</p>${sections.map(([title, text]) => `<h3>${e(title)}</h3><p>${e(text)}</p>`).join('')}<h3>Actions taken</h3><ul>${item.actions.map(text => `<li>${e(text)}</li>`).join('')}</ul><h3>Cross-functional collaboration</h3><p>${e(item.collaboration)}</p><div class="dialog-result"><strong>${e(item.metric)}</strong><p>${e(item.metricLabel)} · ${e(item.secondary)}</p></div><h3>Result</h3><p>${e(item.result)}</p><h3>The takeaway</h3><p>${e(item.takeaway)}</p>`);
+    openDialog('Case study', `<h2 id="dialog-title">${e(item.subtitle)}</h2><p>${e(item.title)}</p>${sections.map(([title, text]) => `<h3>${e(title)}</h3><p>${e(text)}</p>`).join('')}<h3>Actions taken</h3><ul>${item.actions.map(text => `<li>${e(text)}</li>`).join('')}</ul><h3>Cross-functional collaboration</h3><p>${e(item.collaboration)}</p><div class="dialog-result"><strong>${e(item.metric)}</strong><p>${e(item.metricLabel)} · ${e(item.secondary)}</p></div><h3>Result</h3><p>${e(item.result)}</p><h3>Key takeaway</h3><p>${e(item.takeaway)}</p>`);
   }));
   document.querySelectorAll('.article-open').forEach(button => button.addEventListener('click', () => {
     const item = data.insights[Number(button.dataset.article)];
-    openDialog('EDITORIAL INSIGHT', `<h2 id="dialog-title">${e(item.title)}</h2><p>${e(item.category)} · ${e(item.readingTime)} · ${e(item.date)}</p>${item.paragraphs.map(text => `<p>${e(text)}</p>`).join('')}`);
+    openDialog('Article insight', `<h2 id="dialog-title">${e(item.title)}</h2><p>${e(item.category)} · ${e(item.readingTime)} · ${e(item.date)}</p>${item.paragraphs.map(text => `<p>${e(text)}</p>`).join('')}`);
   }));
 
-  // Case index rows drive the sticky preview; the whole row is a target, the button remains the accessible control.
+  // Case index rows drive the sticky preview panel.
   const previews = [...document.querySelectorAll('.case-preview-panel')];
   const showPreview = index => previews.forEach(panel => panel.toggleAttribute('data-active', Number(panel.dataset.case) === index));
   document.querySelectorAll('.case-row').forEach(row => {
@@ -131,11 +130,11 @@
       button.replaceWith(link);
     } else {
       button.setAttribute('aria-haspopup', 'dialog');
-      button.addEventListener('click', () => openDialog('RESUME NOT YET PROVIDED', '<h2 id="dialog-title">A real story deserves a real resume.</h2><p>This preview does not include a verified resume. Add your resume file and set <code>resumeUrl</code> in <code>portfolio-data.js</code> to enable downloading.</p>'));
+      button.addEventListener('click', () => openDialog('Resume not provided', '<h2 id="dialog-title">Resume currently in review.</h2><p>Please contact directly via email or LinkedIn for the full verified resume dossier.</p>'));
     }
   });
 
-  // Shared roving interaction: pointer, keyboard focus, touch and arrow keys.
+  // Shared roving interaction for rails and tabs.
   const roving = (buttons, select) => buttons.forEach((button, index) => {
     button.addEventListener('click', () => select(index));
     button.addEventListener('focus', () => select(index));
@@ -153,11 +152,11 @@
     });
   });
 
-  // Framework rail: the active step expands, the rest fold into their titles.
+  // Framework rail: active step expands, others collapse.
   const steps = [...document.querySelectorAll('.framework-step')];
   roving(steps, index => steps.forEach((step, i) => step.setAttribute('aria-pressed', String(i === index))));
 
-  // Customer journey: indicator, index and detail follow the selected stage.
+  // Customer journey stages.
   const stages = [...document.querySelectorAll('.journey-stage')];
   const stageList = byId('journey-stages');
   const detail = byId('journey-detail');
@@ -167,7 +166,7 @@
     stageList.style.setProperty('--stage', index);
     byId('journey-stage-index').textContent = `${pad(index + 1)} / ${pad(data.journey.length)}`;
     byId('journey-stage-title').textContent = item.title;
-    if (!reduced.matches && detail.animate) detail.animate([{ opacity: .35, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: EASE });
+    if (!reduced.matches && detail.animate) detail.animate([{ opacity: .4, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: EASE });
   };
   roving(stages, selectStage);
   if (data.journey && data.journey.length) {
@@ -175,7 +174,7 @@
     selectStage(Math.min(2, data.journey.length - 1));
   }
 
-  // Testimonials: a snap track with explicit controls on every viewport.
+  // Testimonials carousel.
   const carousel = byId('testimonials-grid');
   if (carousel) {
     const moveCarousel = direction => {
@@ -193,42 +192,7 @@
     });
   }
 
-  // Hero stage: layers drift with the pointer according to their depth.
-  const stage = byId('hero-stage');
-  const hero = stage ? stage.closest('section') : null;
-  if (stage && hero && finePointer.matches) {
-    let frame;
-    hero.addEventListener('pointermove', event => {
-      if (reduced.matches) return;
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const rect = hero.getBoundingClientRect();
-        const x = ((event.clientX - rect.left) / rect.width - .5) * 2;
-        const y = ((event.clientY - rect.top) / rect.height - .5) * 2;
-        stage.style.setProperty('--px', x.toFixed(3));
-        stage.style.setProperty('--py', y.toFixed(3));
-      });
-    });
-    hero.addEventListener('pointerleave', () => {
-      stage.style.setProperty('--px', '0');
-      stage.style.setProperty('--py', '0');
-    });
-  }
-
-  // Pointer spotlight for ledger cells and index rows.
-  let spotFrame;
-  document.addEventListener('pointermove', event => {
-    const target = event.target.closest?.('[data-spot]');
-    if (!target) return;
-    cancelAnimationFrame(spotFrame);
-    spotFrame = requestAnimationFrame(() => {
-      const rect = target.getBoundingClientRect();
-      target.style.setProperty('--sx', `${event.clientX - rect.left}px`);
-      target.style.setProperty('--sy', `${event.clientY - rect.top}px`);
-    });
-  }, { passive: true });
-
-  // Blank contact details never become fake addresses or third-party destinations.
+  // Contact links.
   const email = typeof data.email === 'string' && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(data.email) ? data.email : '';
   const emailUrl = email ? `mailto:${encodeURIComponent(email)}` : '';
   const linkedin = safeUrl(data.linkedin);
@@ -238,7 +202,7 @@
     const extAttrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
     return `<div class="contact-item"><span class="contact-icon" aria-hidden="true">${e(icon)}</span><div><small>${e(label)}</small>${url ? `<a href="${e(url)}"${extAttrs}>${e(value)} ↗</a>` : `<span>${e(value)}</span>`}</div></div>`;
   };
-  byId('contact-links').innerHTML = contactItem('✉', 'EMAIL', email || '[Email address — not provided]', emailUrl) + contactItem('in', 'LINKEDIN', linkedin ? 'Connect on LinkedIn' : '[LinkedIn profile — not provided]', linkedin) + contactItem('⌖', 'LOCATION', data.location || '[Location — not provided]', '') + (calendar ? contactItem('▦', 'CALENDAR', 'Schedule a conversation', calendar) : '');
+  byId('contact-links').innerHTML = contactItem('✉', 'Email', email || '[Email address — not provided]', emailUrl) + contactItem('in', 'LinkedIn', linkedin ? 'Connect on LinkedIn' : '[LinkedIn profile — not provided]', linkedin) + contactItem('⌖', 'Location', data.location || '[Location — not provided]', '') + (calendar ? contactItem('▦', 'Calendar', 'Schedule a conversation', calendar) : '');
   if (email) { byId('footer-email').href = emailUrl; byId('footer-email').textContent = 'Email'; }
   if (linkedin) {
     byId('footer-linkedin').href = linkedin;
@@ -246,9 +210,11 @@
     byId('footer-linkedin').setAttribute('target', '_blank');
     byId('footer-linkedin').setAttribute('rel', 'noopener noreferrer');
   }
+
+  // Contact form.
   const form = byId('contact-form');
   const status = byId('form-status');
-  if (email) byId('form-mode').textContent = 'Prepare an email draft, then send it with your email app. This website does not send messages.';
+  if (email) byId('form-mode').textContent = 'Prepares an email draft in your local mail client.';
   const name = byId('contact-name');
   const message = byId('contact-message');
   const validateText = () => {
@@ -265,23 +231,21 @@
       return;
     }
     const body = `Name: ${name.value.trim()}\nEmail: ${byId('contact-email').value.trim()}\nCompany: ${byId('contact-company').value.trim() || 'Not provided'}\n\n${message.value.trim()}`;
-    status.textContent = 'Your email draft is ready. Open your email app to review and send it. No message has been sent yet. ';
+    status.textContent = 'Your email draft is ready. Open your email app to review and send it. ';
     const draft = document.createElement('a');
     draft.href = `${emailUrl}?subject=${encodeURIComponent(`Portfolio enquiry from ${name.value.trim()}`)}&body=${encodeURIComponent(body)}`;
     draft.textContent = 'Open email draft →';
     status.append(draft);
   });
-  // The HTML starts disabled so no-JavaScript submission cannot leak form values into a URL.
   byId('contact-fields').disabled = false;
 
-  // Observers: reveals, chapter tracking and counters. Without support, everything is simply visible.
+  // Observers: reveals, chapter tracking and counter metrics.
   const reveals = [...document.querySelectorAll('.reveal')];
   if ('IntersectionObserver' in window) {
     const revealObserver = new IntersectionObserver(entries => entries.forEach(entry => {
       if (entry.isIntersecting) { entry.target.classList.add('is-visible'); revealObserver.unobserve(entry.target); }
-    }), { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    }), { threshold: 0.1, rootMargin: '0px 0px -4% 0px' });
     reveals.forEach(node => revealObserver.observe(node));
-    // Safety fallback: ensure all reveal elements become visible even if IntersectionObserver is delayed
     setTimeout(() => {
       document.querySelectorAll('.reveal:not(.is-visible)').forEach(node => node.classList.add('is-visible'));
     }, 400);
@@ -297,13 +261,13 @@
       const output = entry.target.querySelector('span');
       const start = performance.now();
       const tick = now => {
-        const progressValue = Math.min((now - start) / 1200, 1);
+        const progressValue = Math.min((now - start) / 900, 1);
         const value = metric.value * (1 - Math.pow(1 - progressValue, 3));
         output.textContent = `${metric.prefix || ''}${value.toFixed(metric.decimals || 0)}${metric.suffix || ''}`;
         if (progressValue < 1) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
-    }), { threshold: 0.5 });
+    }), { threshold: 0.4 });
     document.querySelectorAll('.counter').forEach(node => counters.observe(node));
   } else {
     reveals.forEach(node => node.classList.add('is-visible'));

@@ -21,7 +21,7 @@ pages:
   image: alpine:3.20
   script:
     - mkdir -p public
-    - cp index.html styles.css app.js portfolio-data.js portfolio-render.js public/
+    - cp index.html styles.css app.js portfolio-data.js portfolio-render.js profile.jpg resume.pdf public/
   pages: true
   artifacts:
     paths:
