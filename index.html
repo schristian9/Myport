@@ -14,7 +14,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23261C1A'/%3E%3Ctext x='32' y='43' font-size='32' text-anchor='middle' fill='%23F8F6F1' font-family='Georgia,serif'%3ES%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@10..48,75..100,400..700&family=Inter:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="styles.css">
   <script defer src="portfolio-data.js"></script>
   <script defer src="portfolio-render.js"></script>
@@ -30,12 +30,12 @@
       <a class="brand" href="#home" aria-label="Portfolio home"><span data-name>Sarlinson</span><span class="brand-dot">.</span></a>
       <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open navigation"><span></span><span></span></button>
       <nav id="navigation" aria-label="Main navigation">
-        <a href="#impact">Impact</a>
-        <a href="#case-studies">Case Studies</a>
-        <a href="#experience">Experience</a>
-        <a href="#ai-projects">AI Projects</a>
-        <a href="#skills">Skills</a>
-        <a href="#contact">Contact</a>
+        <a href="#home" data-dock-label="Home"><span aria-hidden="true">⌂</span><span class="sr-only">Home</span></a>
+        <a href="#impact" data-dock-label="Impact"><span aria-hidden="true">◫</span><span class="sr-only">Impact</span></a>
+        <a href="#case-studies" data-dock-label="Work"><span aria-hidden="true">↗</span><span class="sr-only">Case studies</span></a>
+        <a href="#experience" data-dock-label="Experience"><span aria-hidden="true">▤</span><span class="sr-only">Experience</span></a>
+        <a href="#skills" data-dock-label="Skills"><span aria-hidden="true">◇</span><span class="sr-only">Skills</span></a>
+        <a href="#contact" data-dock-label="Contact"><span aria-hidden="true">✉</span><span class="sr-only">Contact</span></a>
         <a class="btn-outline button-small" href="resume.pdf" download aria-label="Download resume">↓ Resume</a>
         <a class="btn-solid btn-nav button-small" href="#contact">Get in touch</a>
       </nav>
@@ -75,6 +75,16 @@
               <a class="button button-secondary resume-action" href="resume.pdf" download>Download Resume ↓</a>
             </div>
           </div>
+
+          <aside class="hero-portrait" aria-label="Sarlinson Christian, based in London">
+            <img src="profile.jpg" alt="Sarlinson Christian" width="640" height="640" loading="eager" decoding="async">
+            <span>London, UK</span>
+          </aside>
+
+          <aside class="local-clock" aria-live="polite">
+            <div><span>Local time</span><span>London</span></div>
+            <strong id="local-time">--:--</strong>
+          </aside>
 
           <!-- 4 key metrics in executive scorecard format -->
           <div class="hero-metrics" role="list" aria-label="Key performance indicators">

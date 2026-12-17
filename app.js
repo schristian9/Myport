@@ -7,6 +7,16 @@
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const EASE = 'cubic-bezier(.22, 1, .36, 1)';
   document.documentElement.classList.add('js');
+  const localTime = byId('local-time');
+  if (localTime) {
+    const updateLocalTime = () => {
+      localTime.textContent = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false
+      }).format(new Date());
+    };
+    updateLocalTime();
+    window.setInterval(updateLocalTime, 30000);
+  }
   const safeUrl = value => {
     if (!value || typeof value !== 'string') return '';
     try {
